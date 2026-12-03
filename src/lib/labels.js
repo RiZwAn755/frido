@@ -19,3 +19,10 @@ export const RESOLUTION_LABELS = {
   REPLACEMENT: "Replacement",
   STORE_CREDIT: "Store Credit",
 };
+
+export const TRANSITION_LABELS = {
+  IN_REVIEW: "Start review",
+  APPROVED: "Approve",
+  REJECTED: "Reject",
+  COMPLETED: "Mark completed",
+};
