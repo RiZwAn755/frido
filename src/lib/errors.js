@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 
+const DB_CONNECTION_CODES = ["P1001", "P1002", "P1008", "P1017", "P2024"];
+
 export class ApiError extends Error {
   constructor(status, code, message, details) {
     super(message);
@@ -37,6 +39,16 @@ function toResponse(err) {
   }
 
   console.error(err);
+
+  const dbUnreachable =
+    err instanceof Prisma.PrismaClientInitializationError ||
+    (err instanceof Prisma.PrismaClientKnownRequestError && DB_CONNECTION_CODES.includes(err.code));
+  if (dbUnreachable) {
+    return toResponse(
+      new ApiError(503, "DATABASE_UNAVAILABLE", "The database is not responding right now. Please try again in a moment")
+    );
+  }
+
   return toResponse(new ApiError(500, "INTERNAL_ERROR", "Something went wrong on our side"));
 }
 

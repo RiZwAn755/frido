@@ -7,7 +7,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-export async function apiFetch(path, { method = "GET", body } = {}) {
+export async function apiFetch(path, { method = "GET", body, retry = true } = {}) {
   let res;
   try {
     res = await fetch(path, {
@@ -20,6 +20,11 @@ export async function apiFetch(path, { method = "GET", body } = {}) {
       code: "NETWORK_ERROR",
       message: "Could not reach the server. Check your connection and try again.",
     });
+  }
+
+  if (res.status === 503 && method === "GET" && retry) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return apiFetch(path, { method, body, retry: false });
   }
 
   if (res.status === 204) return null;
